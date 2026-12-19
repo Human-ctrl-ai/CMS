@@ -1,0 +1,35 @@
+Problem : Traditional local courier operations suffer from severe operational friction due to manual, non-integrated processes. Reliance on paper manifests leads to high error rates and double data entry. Furthermore, the lack of real-time driver tracking forces dispatchers to rely on phone calls, creating safety hazards and reducing operational efficiency. Finally, unverified paper receipts create revenue loss through unresolved customer delivery disputes.
+
+Solution : 🚚 Local Courier & Dispatch (Courier Management System)
+
+Local courier service is used by more people than many assume. Small businesses are one of the biggest customer groups because they often need delivery capability without the expense of building their own fleet. Retailers, medical offices, law firms, repair businesses, restaurants, event companies, and professional service providers all use local couriers for different reasons.
+
+Operational Bottleneck : Managing driver dispatch, package manifests, proof-of-delivery signatures, and delivery status updates.
+
+Key System Design Challenge : Event-driven status updates and spatial/geospatial data modeling to handle route assignment and order tracking.
+
+🖥️ Dispatcher	
+Desktop Dashboard (Next.js)	
+Monitors all active drivers on a live map, matches incoming orders, and resolves delays.
+
+📱 Driver	
+Mobile Web App (Next.js)	
+Receives job alerts, updates delivery progress with one tap, and captures proof of delivery.
+
+📦 Customer	
+Web Tracking Page (Next.js)	
+Views real-time package updates, estimated delivery time, and final drop-off receipts.
+
+The frontend architecture provides two distinct user experiences tailored to operational contexts. The Driver Interface is a mobile-first web app designed with high-affordance touch targets and low cognitive load for fast, safe interactions on the road. Conversely, the Dispatcher Interface is a high-density desktop layout that maximizes situational awareness by streaming real-time driver positions and order updates into a single multi-pane view.
+
+To handle heavy daily traffic without system slowdowns, live driver positions update continuously on a fast, temporary storage layer (Redis), while permanent delivery records and customer signatures are safely stored in our core database (Supabase) and object store (Cloudflare R2).
+
+📝 Order Placement: A customer places a delivery request. Next.js saves this order in Supabase with a status of Pending.
+
+📍 Driver Assignment: The dispatcher checks live driver positions stored in Redis and assigns the nearest available driver. Supabase updates the status to Assigned.
+
+🚚 Pickup & Live Transit: The driver accepts the job on their phone. As they drive, their phone streams frequent location updates into Redis, letting dispatchers and customers see live progress.
+
+📸 Proof-of-Delivery Capture: At the drop-off location, the driver snaps a photo 📸 and captures a digital signature ✍️. These files upload directly into Cloudflare R2.
+
+✅ Order Completion: The system links the Cloudflare R2 file links to the main Supabase record and marks the order as Delivered.
