@@ -39,4 +39,12 @@ export async function POST(request: NextRequest) {
     ])
     .select()
     .single();
+
+    // 5. Database error handling
+    if (error) {
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 } // Internal Server Error 
+    );
+  } 
 }
