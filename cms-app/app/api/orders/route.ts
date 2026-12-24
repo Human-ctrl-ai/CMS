@@ -51,3 +51,20 @@ export async function POST(request: NextRequest) {
     // 6. Successful creation response
     return NextResponse.json(data, { status: 201 });
 }
+
+export async function GET(request: NextRequest) {
+  // Query all orders sorted by creation date (newest first)
+  const { data, error } = await supabase
+    .from('orders')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json(data, { status: 200 });
+}
