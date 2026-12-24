@@ -2,6 +2,26 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { OrderStatus } from '@/types/database';
 
+// export: Makes the code accessible to Next.js.
+// async: Allows pausing while waiting for the database.
+// function: Declares a block of code.
+// POST: Matches the HTTP action for creating new data.
+// request: Holds the incoming user data.
+// : NextRequest: Tells TypeScript how to handle the request variable.
 export async function POST(request: NextRequest) {
+  // 1. Read the incoming JSON data from the request
+  // await request.json(): Converts the incoming raw HTTP text data into a JavaScript object.
+  const body = await request.json(); 
   
+  // 2. Extract the specific order fields from body
+  // const { ... } = body: Uses JavaScript destructuring to pull out the four required fields needed for a courier order.
+  const { customer_id, pickup_address, dropoff_address, package_details } = body;
+
+  // 3. Validate required fields
+  if (!customer_id || !pickup_address || !dropoff_address) {
+    return NextResponse.json(
+      { error: 'Missing required fields.' },
+      { status: 400 }
+    );
+  }
 }
