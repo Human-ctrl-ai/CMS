@@ -21,7 +21,22 @@ export async function POST(request: NextRequest) {
   if (!customer_id || !pickup_address || !dropoff_address) {
     return NextResponse.json(
       { error: 'Missing required fields.' },
-      { status: 400 }
+      { status: 400 } // client-side validation error.
     );
   }
+
+  // 4. Insert order record into Supabase
+  const { data, error } = await supabase
+    .from('orders')
+    .insert([
+      {
+        customer_id,
+        pickup_address,
+        dropoff_address,
+        package_details: package_details || null,
+        status: 'pending' as OrderStatus,
+      },
+    ])
+    .select()
+    .single();
 }
