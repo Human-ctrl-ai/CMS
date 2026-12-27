@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabase
     .from('orders')
     .select('*')
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false }); // sorted
 
   if (error) {
     return NextResponse.json(
