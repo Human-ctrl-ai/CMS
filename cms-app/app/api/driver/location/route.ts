@@ -12,4 +12,13 @@ export async function POST(request: NextRequest) {
             { status: 400 }
         );
     }
+
+    // 2. Insert into Redis Spatial Index
+    await redis.geoadd('driver_locations', {
+        longitude: Number(longitude),
+        latitude: Number(latitude),
+        member: driver_id,
+    });
+
+    return NextResponse.json({ success: true }, { status: 200 });
 }
