@@ -1,11 +1,14 @@
-import { Redis } from '@upstash/redis';
+import { createClient } from 'redis';
 
-// 1. Read Upstash REST credentials from .env.local
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL!;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN!;
+const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
 
-// 2. Instantiate and export the reusable Redis client
-export const redis = new Redis({
+export const redis = createClient({
   url: redisUrl,
-  token: redisToken,
 });
+
+redis.on('error', (err) => console.error('Redis Core Client Error:', err));
+
+// Establish TCP connection if client is disconnected
+if (!redis.isOpen) {
+  redis.connect();
+}
