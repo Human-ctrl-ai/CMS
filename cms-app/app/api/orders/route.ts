@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { OrderStatus } from '@/types/database';
 
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest) { // PASSED
   let body;
 
   // 1. Safe JSON Parsing (Returns 400 if client sends malformed JSON string)
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(data, { status: 201 });
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest) { // PASSED
   const { data, error } = await supabase
     .from('orders')
     .select('*')
