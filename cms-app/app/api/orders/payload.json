@@ -1,0 +1,6 @@
+{
+  "customer_id": "33333333-3333-3333-3333-333333333333",
+  "pickup_address": "123 Main St, Downtown",
+  "dropoff_address": "456 Market St, Uptown",
+  "package_details": "Fragile medical supplies"
+}
