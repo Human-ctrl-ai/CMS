@@ -18,7 +18,7 @@ function isValidCoordinate(lat: number, lng: number): boolean {
 // -----------------------------------------------------------------------------
 // POST /api/driver/location — High-frequency GPS ping ingestion
 // -----------------------------------------------------------------------------
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest) { // PASSED
   try {
     const body = await request.json();
     const { driver_id, latitude, longitude } = body;
