@@ -1,49 +1,128 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { redis } from '@/lib/redis';
 
-// POST function for geoAdd
-export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const { driver_id, latitude, longitude } = body;
-
-  if (!driver_id || latitude === undefined || longitude === undefined) {
-    return NextResponse.json(
-      { error: 'Missing driver_id or coordinate data.' },
-      { status: 400 }
-    );
-  }
-
-  // Native Redis Core geoAdd syntax
-  await redis.geoAdd('driver_locations', {
-    longitude: Number(longitude),
-    latitude: Number(latitude),
-    member: driver_id,
-  });
-
-  return NextResponse.json({ success: true }, { status: 200 });
+/**
+ * Validates whether numeric latitude and longitude coordinates fall within real-world geographical boundaries and are valid numbers.
+ */
+function isValidCoordinate(lat: number, lng: number): boolean {
+  return (
+    !isNaN(lat) &&
+    !isNaN(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180
+  );
 }
 
-// GET funtion for geoSearch
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const lat = searchParams.get('lat');
-  const lng = searchParams.get('lng');
-  const radius = searchParams.get('radius') || '10'; // Default to 10 km
+// -----------------------------------------------------------------------------
+// POST /api/driver/location — High-frequency GPS ping ingestion
+// -----------------------------------------------------------------------------
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { driver_id, latitude, longitude } = body;
 
-  // 1. Validation check for query parameters
-  if (!lat || !lng) {
+    // 1. Validate driver_id parameter
+    if (!driver_id || typeof driver_id !== 'string' || driver_id.trim() === '') {
+      return NextResponse.json(
+        { error: 'Invalid or missing driver_id.' },
+        { status: 400 }
+      );
+    }
+
+    // 2. Type conversion and coordinate validation
+    const latNum = Number(latitude);
+    const lngNum = Number(longitude);
+
+    if (
+      latitude === undefined ||
+      longitude === undefined ||
+      !isValidCoordinate(latNum, lngNum)
+    ) {
+      return NextResponse.json(
+        { error: 'Invalid or out-of-bounds coordinate data.' },
+        { status: 400 }
+      );
+    }
+
+    // 3. Native Redis Core spatial update
+    await redis.geoAdd('driver_locations', {
+      longitude: lngNum,
+      latitude: latNum,
+      member: driver_id,
+    });
+
+    // 4. Spec-compliant success response
     return NextResponse.json(
-      { error: 'Latitude (lat) and longitude (lng) are required.' },
-      { status: 400 }
+      { success: true, timestamp: new Date().toISOString() },
+      { status: 200 }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error.message || 'Internal Server Error' },
+      { status: 500 }
     );
   }
+}
 
-  // 2. Perform Redis Core GEOSEARCH
-  const nearbyDrivers = await redis.geoSearch(
-    'driver_locations',
-    { latitude: Number(lat), longitude: Number(lng) },
-    { radius: Number(radius), unit: 'km' }
-  );
+// -----------------------------------------------------------------------------
+// GET /api/driver/location — Spatial radius query for nearby drivers
+// -----------------------------------------------------------------------------
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const lat = searchParams.get('lat');
+    const lng = searchParams.get('lng');
+    const radiusStr = searchParams.get('radius') || '10';
 
-  return NextResponse.json({ drivers: nearbyDrivers }, { status: 200 });
+    // 1. Parameter presence validation
+    if (!lat || !lng) {
+      return NextResponse.json(
+        { error: 'Latitude (lat) and longitude (lng) are required.' },
+        { status: 400 }
+      );
+    }
+
+    const latNum = Number(lat);
+    const lngNum = Number(lng);
+    const radiusNum = Number(radiusStr);
+
+    // 2. Geographic boundary validation
+    if (!isValidCoordinate(latNum, lngNum)) {
+      return NextResponse.json(
+        { error: 'Invalid or out-of-bounds lat/lng coordinates.' },
+        { status: 400 }
+      );
+    }
+
+    // 3. Radius boundary validation
+    if (isNaN(radiusNum) || radiusNum <= 0) {
+      return NextResponse.json(
+        { error: 'Radius must be a positive number.' },
+        { status: 400 }
+      );
+    }
+
+    // 4. Execute Redis spatial radius query
+    const nearbyDrivers = await redis.geoSearch(
+      'driver_locations',
+      { latitude: latNum, longitude: lngNum },
+      { radius: radiusNum, unit: 'km' }
+    );
+
+    // 5. Spec-compliant payload response
+    return NextResponse.json(
+      {
+        drivers: nearbyDrivers,
+        count: nearbyDrivers.length,
+      },
+      { status: 200 }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error.message || 'Internal Server Error' },
+      { status: 500 }
+    );
+  }
 }
