@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { OrderStatus } from '@/types/database';
 
+// curl -i -X POST http://localhost:3000/api/orders -H \"Content-Type: application/json\" -d @payload.json
 export async function POST(request: NextRequest) { // PASSED
   let body;
 
@@ -52,6 +53,7 @@ export async function POST(request: NextRequest) { // PASSED
   return NextResponse.json(data, { status: 201 });
 }
 
+// curl -i -X GET http://localhost:3000/api/orders -H \"Content-Type: application/json\" -d @payload.json
 export async function GET(request: NextRequest) { // PASSED
   const { data, error } = await supabase
     .from('orders')
