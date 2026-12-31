@@ -1,6 +1,6 @@
 {
   "customer_id": "33333333-3333-3333-3333-333333333333",
   "pickup_address": "EARTH",
-  "dropoff_address": "MARS",
-  "package_details": "drugs"
+  "dropoff_address": "SUN",
+  "package_details": "oil"
 }
