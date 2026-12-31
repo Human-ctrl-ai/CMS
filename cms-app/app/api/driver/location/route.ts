@@ -18,6 +18,8 @@ function isValidCoordinate(lat: number, lng: number): boolean {
 // -----------------------------------------------------------------------------
 // POST /api/driver/location — High-frequency GPS ping ingestion
 // -----------------------------------------------------------------------------
+
+// curl -i -X POST http://localhost:3000/api/driver/location -H \"Content-Type: application/json\" -d @location_payload.json
 export async function POST(request: NextRequest) { // PASSED
   try {
     const body = await request.json();
@@ -69,7 +71,9 @@ export async function POST(request: NextRequest) { // PASSED
 // -----------------------------------------------------------------------------
 // GET /api/driver/location — Spatial radius query for nearby drivers
 // -----------------------------------------------------------------------------
-export async function GET(request: NextRequest) {
+
+// curl -i "http://localhost:3000/api/driver/location?lat=12.9716&lng=77.5946&radius=10"
+export async function GET(request: NextRequest) { // PASSED 
   try {
     const { searchParams } = new URL(request.url);
     const lat = searchParams.get('lat');
